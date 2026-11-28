@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e4c5c">
+<meta name="description" content="Ahaboard Plus 團購繳費核對。輸入名字即可查看已繳費、需補件或未繳費。">
+<title>Ahaboard Plus 團購繳費核對</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f6f7, #0c1114);
+  --paper: light-dark(#ffffff, #141c21);
+  --ink: light-dark(#122027, #eef3f5);
+  --soft: light-dark(#52636c, #b7c4cb);
+  --line: light-dark(#e1e7ea, #2a3840);
+  --ok: light-dark(#0e7a40, #5ee0a4);
+  --okbg: light-dark(#e3f6eb, #123524);
+  --fix: light-dark(#8a4b00, #ffc56a);
+  --fixbg: light-dark(#fff3e0, #3a2910);
+  --no: light-dark(#b42318, #ff958c);
+  --nobg: light-dark(#fdeceb, #3c1816);
+  --ring: light-dark(#0e4c5c, #8fd0e0);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 17px/1.55 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+button, input { font: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+::selection { background: light-dark(#c9ebe3, #1c4a46); }
+.skip {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  transform: translateY(-160%);
+  background: #fff;
+  color: #072f3a;
+  font-weight: 800;
+  padding: 10px 14px;
+  border-radius: 10px;
+  z-index: 20;
+  text-decoration: none;
+}
+.skip:focus { transform: none; outline: 3px solid #072f3a; outline-offset: 2px; }
+.wrap { width: min(920px, calc(100% - 28px)); margin-inline: auto; }
+header {
+  color: #fff;
+  padding: clamp(26px, 5vw, 42px) 0 clamp(20px, 4vw, 32px);
+  background:
+    radial-gradient(80% 140% at 100% -10%, rgba(120, 230, 210, .32), transparent 52%),
+    radial-gradient(70% 120% at -10% 110%, rgba(255, 196, 90, .18), transparent 50%),
+    linear-gradient(165deg, #072f3a 0%, #0e4c5c 52%, #125e72 100%);
+}
+.top { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+.titles { min-width: 0; }
+.eyebrow { font-size: 14px; font-weight: 700; opacity: .82; }
+h1 {
+  margin-top: 6px;
+  font-size: clamp(34px, 6vw, 48px);
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -.03em;
+}
+.sub { margin-top: 8px; color: rgba(255,255,255,.82); font-size: 15px; font-weight: 500; }
+.ring {
+  width: 118px;
+  height: 118px;
+  box-sizing: border-box;
+  padding: 9px;
+  border-radius: 50%;
+  display: grid;
+  flex: none;
+  background: rgba(255,255,255,.16);
+  box-shadow: 0 10px 24px rgba(0,0,0,.16);
+}
+.ring-inner {
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #187086, #072f3a 72%);
+  text-align: center;
+}
+.ring-inner b {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ring-inner small { font-size: .48em; margin-left: 1px; }
+.ring-sub { margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: .12em; opacity: .85; }
+.prog { margin-top: 22px; }
+.bar {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255,255,255,.14);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.bar i { display: block; height: 100%; }
+.bar i.p { background: #3ddc97; }
+.bar i.m { background: #ffc14d; }
+.bar i.u { background: #ff8b80; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 14px; font-weight: 700; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend b { font-variant-numeric: tabular-nums; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.dot.p { background: var(--ok); }
+.dot.m { background: var(--fix); }
+.dot.u { background: var(--no); }
+header .dot.p { background: #3ddc97; }
+header .dot.m { background: #ffc14d; }
+header .dot.u { background: #ff8b80; }
+.dock {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 14px 0 12px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 4px 6px 4px 14px;
+  background: #fff;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(7, 40, 50, .1);
+}
+.search:focus-within { outline: 3px solid #0e4c5c; outline-offset: 2px; border-color: #0e4c5c; }
+.mag { flex: none; color: #667781; display: grid; place-items: center; }
+.search input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #122027;
+  font-size: 16px;
+  min-height: 48px;
+  padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search input::placeholder { color: #667781; opacity: 1; }
+.search input::-webkit-search-decoration,
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+#clear {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #667781;
+  font-size: 22px;
+  line-height: 1;
+}
+#clear:hover { background: rgba(18, 32, 39, .06); color: #122027; }
+#clear:focus-visible { outline: 3px solid #0e4c5c; outline-offset: 2px; }
+.segs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  user-select: none;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.seg span { font-variant-numeric: tabular-nums; font-weight: 800; opacity: .7; }
+.seg[aria-checked="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.seg[aria-checked="true"] span { opacity: .85; }
+.seg[aria-checked="true"] .dot.p { background: #3ddc97; }
+.seg[aria-checked="true"] .dot.m { background: #ffc14d; }
+.seg[aria-checked="true"] .dot.u { background: #ff8b80; }
+.seg:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.showing { margin: 8px 2px 0; min-height: 1.3em; color: var(--soft); font-size: 14px; font-weight: 700; }
+main { padding: 16px 0 48px; }
+#spot, #sheet { scroll-margin-top: 168px; }
+#spot { margin-bottom: 14px; }
+.spots { display: grid; gap: 12px; }
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 7px solid var(--line);
+  border-radius: 20px;
+  padding: 22px 22px 20px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.06);
+  animation: rise .28s ease;
+}
+.card.p { border-top-color: var(--ok); }
+.card.m { border-top-color: var(--fix); }
+.card.u { border-top-color: var(--no); }
+.kicker { color: var(--soft); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+.card h3 {
+  margin: 8px 0 12px;
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+.card.featured h3 { font-size: clamp(34px, 6vw, 52px); }
+.reason { margin-top: 14px; font-size: 18px; font-weight: 800; line-height: 1.5; color: var(--fix); }
+.next { margin-top: 16px; padding: 14px 16px; border-radius: 12px; line-height: 1.6; font-weight: 500; }
+.next b { font-weight: 900; }
+.card.p .next { background: var(--okbg); }
+.card.m .next { background: var(--fixbg); }
+.card.u .next { background: var(--nobg); }
+.miss {
+  text-align: center;
+  padding: 32px 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.miss strong { display: block; font-size: 20px; font-weight: 900; }
+.miss span { display: block; margin-top: 6px; color: var(--soft); font-weight: 500; }
+.sheet {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0,0,0,.06);
+}
+.cols, .person {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  gap: 10px 12px;
+}
+.cols {
+  padding: 12px 14px 12px 18px;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  border-bottom: 1px solid var(--line);
+}
+.cols span:last-child { justify-self: end; }
+.person {
+  align-items: start;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  border-left: 4px solid transparent;
+}
+.person:last-child { border-bottom: 0; }
+.person.m {
+  background: color-mix(in srgb, var(--fixbg) 55%, var(--paper));
+  border-left-color: var(--fix);
+}
+.idx { font-variant-numeric: tabular-nums; color: var(--soft); font-size: 14px; font-weight: 700; padding-top: 2px; }
+.who { min-width: 0; }
+.nm { font-weight: 700; overflow-wrap: anywhere; line-height: 1.4; }
+.why { margin-top: 4px; color: var(--fix); font-size: 14.5px; font-weight: 700; line-height: 1.45; }
+.pill {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent);
+}
+.pill.lg { font-size: 16px; padding: 8px 14px; }
+.pill.p { background: var(--okbg); color: var(--ok); }
+.pill.m { background: var(--fixbg); color: var(--fix); }
+.pill.u { background: var(--nobg); color: var(--no); }
+.none { padding: 28px 16px; text-align: center; color: var(--soft); font-weight: 700; }
+.note {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.note strong { color: var(--ink); font-weight: 800; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (min-width: 720px) {
+  .search input { font-size: 18px; }
+}
+@media (max-width: 640px) {
+  header { padding: 24px 0 20px; }
+  h1 { font-size: 32px; }
+  .ring { width: 100px; height: 100px; }
+  .ring-inner b { font-size: 26px; }
+  .segs { grid-template-columns: 1fr 1fr; }
+  .card { padding: 18px 16px; }
+}
+@media (hover: hover) {
+  .person:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+  .person.m:hover { background: color-mix(in srgb, var(--fixbg) 80%, var(--paper)); }
+  .seg:hover { border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+  .seg[aria-checked="true"]:hover { border-color: var(--ink); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card { animation: none; }
+  .seg { transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">跳到內容</a>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="titles">
+        <p class="eyebrow">團購-ahaboard群 · 2026/11/27</p>
+        <h1>繳費核對</h1>
+        <p class="sub">Ahaboard Plus · 年方案 $1,240 · 更新於 11/28 13:12</p>
+      </div>
+      <div class="ring" id="ring" role="img" aria-label="繳費完成比例">
+        <div class="ring-inner" aria-hidden="true">
+          <b><span id="pp"></span><small>%</small></b>
+          <span class="ring-sub">已繳</span>
+        </div>
+      </div>
+    </div>
+    <div class="prog">
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <ul class="legend">
+        <li><i class="dot p" aria-hidden="true"></i>已繳費 <b id="n-p"></b></li>
+        <li><i class="dot m" aria-hidden="true"></i>需補件 <b id="n-m"></b></li>
+        <li><i class="dot u" aria-hidden="true"></i>未繳費 <b id="n-u"></b></li>
+      </ul>
+    </div>
+  </div>
+</header>
+<div class="dock">
+  <div class="wrap">
+    <div class="search">
+      <span class="mag" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.2-3.2"></path></svg></span>
+      <input id="q" type="search" placeholder="搜尋你的名字" aria-label="搜尋群組顯示名稱" autocomplete="off" enterkeyhint="search" spellcheck="false">
+      <button type="button" id="clear" aria-label="清除搜尋" hidden>×</button>
+    </div>
+    <div class="segs" id="segs" role="radiogroup" aria-label="依狀態篩選">
+      <button type="button" class="seg" role="radio" data-f="all" aria-checked="true" tabindex="0">全部 <span id="c-all"></span></button>
+      <button type="button" class="seg" role="radio" data-f="p" aria-checked="false" tabindex="-1"><i class="dot p" aria-hidden="true"></i>已繳費 <span id="c-p"></span></button>
+      <button type="button" class="seg" role="radio" data-f="m" aria-checked="false" tabindex="-1"><i class="dot m" aria-hidden="true"></i>需補件 <span id="c-m"></span></button>
+      <button type="button" class="seg" role="radio" data-f="u" aria-checked="false" tabindex="-1"><i class="dot u" aria-hidden="true"></i>未繳費 <span id="c-u"></span></button>
+    </div>
+    <p class="showing" id="showing" aria-live="polite"></p>
+  </div>
+</div>
+<main id="content">
+  <div class="wrap">
+    <noscript><p class="note">請開啟 JavaScript，才能搜尋並查看繳費狀態。</p></noscript>
+    <div id="spot" hidden></div>
+    <div class="sheet" id="sheet" hidden>
+      <div class="cols" aria-hidden="true"><span>序號</span><span>成員</span><span>狀態</span></div>
+      <ul id="list" aria-label="成員名單"></ul>
+    </div>
+    <p class="note"><strong>需補件</strong>的朋友，請在記事本重新上傳看得清楚、含<strong>信用卡後四碼</strong>的訂閱截圖。名單有誤請私訊團主。</p>
+  </div>
+</main>
+<!-- 更新名單：改下面的 D。每筆是 [顯示名稱, 狀態, 備註]；p 已繳費、m 需補件、u 未繳費。 -->
+<script>
+{
+const D=[["小孟", "p", ""], ["小魚", "p", ""], ["小雯子", "u", ""], ["王小妮", "p", ""], ["如媛", "p", ""], ["林鳥婷", "p", ""], ["邱啾啾", "u", ""], ["明潔", "u", ""], ["依儒", "u", ""], ["盈", "p", ""], ["柯建民", "p", ""], ["莓姬", "p", ""], ["啦啦啦啦啦", "p", ""], ["萘", "p", ""], ["雅棋", "u", ""], ["董小潔", "p", ""], ["儂", "p", ""], ["鄭夏美", "p", ""], ["賴廷治", "u", ""], ["靜怡", "p", ""], ["魏郁純", "p", ""], ["簡郁蘋", "u", ""], ["Amanda", "p", ""], ["Annie Huang", "u", ""], ["Becky", "u", ""], ["Cecilia", "p", ""], ["Chao", "u", ""], ["Chi", "u", ""], ["chi chi", "u", ""], ["Chin Kuan Lin", "p", ""], ["Dacy呂小呱", "p", ""], ["Dome 多美", "p", ""], ["Elena", "p", ""], ["Elle", "p", ""], ["Esa Peng", "p", ""], ["Gwynith", "p", ""], ["Jessie", "p", ""], ["Jessie Wu", "p", ""], ["JiaYi", "p", ""], ["Jodi", "u", ""], ["Kristi", "p", ""], ["Lynn琳", "u", ""], ["Megan", "p", ""], ["Melody", "u", ""], ["Mike Tsao", "u", ""], ["Miranda", "m", "後四碼被遮住看不清"], ["Nina", "p", ""], ["Ophelia Wang", "p", ""], ["Peggy Den", "u", ""], ["Ping Hsieh", "u", ""], ["Selina", "m", "翻拍模糊，後四碼看不清"], ["Serena Weng", "u", ""], ["Sharon欣妤", "u", ""], ["Shasha 一晴", "u", ""], ["Sherry", "p", ""], ["shiny", "u", ""], ["Silviaaa", "p", ""], ["sky", "m", "截圖沒有卡片後四碼"], ["Stacy", "p", ""], ["Stella Kuo", "p", ""], ["Tammy", "p", ""], ["Vanessa Tsai", "p", ""], ["Vian", "p", ""], ["wei", "p", ""], ["Ying", "p", ""], ["yu yu ting", "p", ""], ["Yuris", "p", ""], ["妙麗🎨", "u", ""], ["阿尼🐒", "p", ""], ["薇🅦🅔🅘", "u", ""], ["Sue✨", "m", "翻拍模糊，後四碼看不清"], ["🎀小菁💕", "u", ""], ["🐈貓媽🐈‍⬛", "p", ""], ["😊小狐狸🦊", "p", ""], ["😊ling", "p", ""], ["景雯（阿東）", "u", ""], ["點點(瀅婕）", "p", ""], ["Clare👣", "u", ""], ["Erika🎠", "p", ""], ["立方_亮の媽媽", "p", ""], ["符秝稘（阿寶）", "p", ""], ["Cheryl💖", "u", ""], ["♡ ღ咕咕寶🧸", "u", ""], ["⭐鮪魚，粉圓媽", "p", ""], ["😊Yating", "u", ""], ["Kyo Lu 🎉", "m", "截圖與另一位成員相同，需確認"], ["Sarah(君)", "m", "第一張截圖與另一位成員相同，需確認本人訂閱"], ["^()^Kiwi", "u", ""], ["😊Nicole❤️", "p", ""], ["Jessie潔西🇹🇼", "p", ""], ["🐷Cynthia🌈", "p", ""], ["雅婷(棠、軒 媽咪）", "p", ""], ["HY（👦🏻禹慎👧🏻瑀泫）", "u", ""], ["🎉Erinlynn。", "p", ""], ["愛蜜莉🐯-ISTP-T", "m", "截圖沒拍到卡片後四碼"], ["🍭Sally Shih", "p", ""], ["💕 Peiying 💕", "u", ""], ["💖羚 （Grace)💕", "m", "截圖沒有卡片後四碼"], ["Nita🐢🐢（✨極光💫）", "u", ""], ["!姿吟（祥瑞、辰泰媽咪）", "m", "翻拍照片沒拍到卡片後四碼"], ["🍎榆喬NiniAmber", "p", ""], ["😊Angela愷愷&甯甯", "p", ""], ["Yun-Shan Hsiao", "p", ""], ["🌈Eileen☀️宣衡·宣寰☀️", "m", "截圖沒有卡片後四碼"], ["孟芳-永達財富管理顧問（芯💕）", "p", ""], ["😊Judy嘉慰☀️依+蓉+誼+傑", "u", ""], ["🎄周凱莉 Carrie Chou", "u", ""], ["📚🎵 ivy' small hope", "p", ""], ["哈媽(頤Olivia & 諾Jonas", "p", ""]];
+
+const L = { p: '已繳費', m: '需補件', u: '未繳費' };
+const cnt = { p: 0, m: 0, u: 0 };
+D.forEach(function (r) { cnt[r[1]] += 1; });
+const N = D.length;
+const denom = N || 1;
+const q = document.getElementById('q');
+const clearBtn = document.getElementById('clear');
+const list = document.getElementById('list');
+const sheet = document.getElementById('sheet');
+const spot = document.getElementById('spot');
+const showing = document.getElementById('showing');
+const segs = document.getElementById('segs');
+let f = 'all';
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  });
+}
+function norm(s) {
+  return String(s).toLowerCase().replace(/\s+/g, '');
+}
+function nextStep(r) {
+  if (r.st === 'p') return '已核對完成，不用再補截圖。';
+  if (r.st === 'u') return '請在記事本上傳一張看得清楚、含<b>信用卡後四碼</b>的訂閱截圖。';
+  if ((r.note || '').indexOf('確認') !== -1) return '這張截圖和另一位成員重複。請改傳<b>本人</b>的訂閱畫面，要清楚並含信用卡後四碼。';
+  return '請在記事本重新上傳一張看得清楚、含<b>信用卡後四碼</b>的訂閱截圖。';
+}
+function card(r, featured) {
+  const reason = (r.st === 'm' && r.note) ? '<p class="reason">' + esc(r.note) + '</p>' : '';
+  return '<article class="card ' + r.st + (featured ? ' featured' : '') + '">'
+    + '<p class="kicker">序號 ' + r.n + '</p>'
+    + '<h3>' + esc(r.name) + '</h3>'
+    + '<p class="pillwrap"><span class="pill lg ' + r.st + '">' + L[r.st] + '</span></p>'
+    + reason
+    + '<p class="next">' + nextStep(r) + '</p>'
+    + '</article>';
+}
+function row(r) {
+  const why = (r.st === 'm' && r.note) ? '<p class="why">' + esc(r.note) + '</p>' : '';
+  return '<li class="person ' + r.st + '"><span class="idx">' + r.n + '</span><div class="who"><p class="nm">' + esc(r.name) + '</p>' + why + '</div><span class="pill ' + r.st + '">' + L[r.st] + '</span></li>';
+}
+function mark() {
+  segs.querySelectorAll('[role="radio"]').forEach(function (b) {
+    const on = b.dataset.f === f;
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+  });
+}
+function render() {
+  const raw = q.value.trim();
+  const t = norm(raw);
+  clearBtn.hidden = q.value.length === 0;
+  const named = D.map(function (r, i) {
+    return { n: i + 1, name: r[0], st: r[1], note: r[2] };
+  }).filter(function (r) {
+    return !t || norm(r.name).indexOf(t) !== -1;
+  });
+  const rs = named.filter(function (r) { return f === 'all' || r.st === f; });
+  const widened = !!(t && rs.length === 0 && named.length);
+  const shown = widened ? named : rs;
+  if (widened) {
+    showing.textContent = '「' + L[f] + '」裡沒有「' + raw + '」。改顯示全部狀態，共 ' + shown.length + ' 人';
+  } else if (t && shown.length === 1) {
+    showing.textContent = '找到 1 人 · ' + shown[0].name + ' · ' + L[shown[0].st];
+  } else {
+    const bits = [f === 'all' ? '全部' : L[f]];
+    if (raw) bits.push('搜尋「' + raw + '」');
+    bits.push(shown.length + ' 人');
+    showing.textContent = bits.join(' · ');
+  }
+  const asCards = !!(t && shown.length > 0 && shown.length <= 3);
+  if (asCards) {
+    spot.hidden = false;
+    spot.innerHTML = '<div class="spots">' + shown.map(function (r) { return card(r, shown.length === 1); }).join('') + '</div>';
+  } else if (t && shown.length === 0) {
+    spot.hidden = false;
+    spot.innerHTML = '<div class="miss"><strong>找不到「' + esc(raw) + '」</strong><span>請對一下群組顯示名稱，或私訊團主。</span></div>';
+  } else {
+    spot.hidden = true;
+    spot.innerHTML = '';
+  }
+  const showList = !asCards && !(t && shown.length === 0);
+  sheet.hidden = !showList;
+  list.innerHTML = showList ? (shown.length ? shown.map(row).join('') : '<li class="none">這個狀態目前沒有人</li>') : '';
+}
+
+document.getElementById('pp').textContent = String(Math.round(cnt.p / denom * 100));
+document.getElementById('n-p').textContent = String(cnt.p);
+document.getElementById('n-m').textContent = String(cnt.m);
+document.getElementById('n-u').textContent = String(cnt.u);
+document.getElementById('c-all').textContent = String(N);
+document.getElementById('c-p').textContent = String(cnt.p);
+document.getElementById('c-m').textContent = String(cnt.m);
+document.getElementById('c-u').textContent = String(cnt.u);
+const a = cnt.p / denom * 100;
+const b = a + cnt.m / denom * 100;
+const ring = document.getElementById('ring');
+ring.style.background = 'conic-gradient(from -90deg, #3ddc97 0% ' + a + '%, #ffc14d ' + a + '% ' + b + '%, rgba(255,255,255,.22) ' + b + '% 100%)';
+ring.setAttribute('aria-label', '已繳費 ' + Math.round(a) + '%，' + cnt.p + ' / ' + N + ' 人');
+document.getElementById('bar').innerHTML = ['p', 'm', 'u'].map(function (k) {
+  return '<i class="' + k + '" style="width:' + (cnt[k] / denom * 100) + '%"></i>';
+}).join('');
+
+segs.addEventListener('click', function (e) {
+  const btn = e.target.closest('[role="radio"]');
+  if (!btn) return;
+  f = btn.dataset.f;
+  mark();
+  render();
+});
+segs.addEventListener('keydown', function (e) {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const bs = Array.from(segs.querySelectorAll('[role="radio"]'));
+  let i = bs.findIndex(function (btn) { return btn.dataset.f === f; });
+  const dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
+  i = (i + dir + bs.length) % bs.length;
+  f = bs[i].dataset.f;
+  mark();
+  render();
+  bs[i].focus();
+  e.preventDefault();
+});
+q.addEventListener('input', render);
+q.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    q.value = '';
+    render();
+  } else if (e.key === 'Enter' && !e.isComposing) {
+    e.preventDefault();
+    (spot.hidden ? sheet : spot).scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+});
+clearBtn.addEventListener('click', function () {
+  q.value = '';
+  render();
+  q.focus();
+});
+mark();
+render();
+}
+</script>
+</body>
+</html>
