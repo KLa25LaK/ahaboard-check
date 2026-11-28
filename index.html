@@ -364,7 +364,7 @@ dialog input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid va
     <div class="top">
       <div class="titles">
         <h1>團購-ahaboard群-繳費核對</h1>
-        <p class="sub">2026/11/27 · Ahaboard Plus · 年方案 $1,240 · 更新於 11/28 16:00</p>
+        <p class="sub">2026/11/27 · Ahaboard Plus · 年方案 $1,240 · 更新於 11/28 16:04</p>
         <button type="button" class="upbtn" id="upbtn">更新</button>
       </div>
       <div class="ring" id="ring" role="img" aria-label="繳費完成比例">
@@ -405,7 +405,7 @@ dialog input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid va
 
 <dialog id="up"><form id="upform">
 <h3>更新</h3>
-<p class="uphint" id="uphint">輸入密碼後可改狀態、登記後四碼。相同後四碼會立刻標出來。改完請下載檔案蓋掉 GitHub。</p>
+<p class="uphint" id="uphint">輸入密碼後可改狀態、登記後四碼。改完請下載檔案蓋掉 GitHub。</p>
 <label for="pw">密碼</label>
 <input id="pw" type="password" autocomplete="current-password" required>
 <p id="upmsg" aria-live="polite"></p>
@@ -452,7 +452,6 @@ function norm(s) {
 function nextStep(r) {
   if (r.st === 'p') return '已核對完成，不用再補截圖。';
   if (r.st === 'u') return '請在記事本上傳一張看得清楚、含<b>信用卡後四碼</b>的訂閱截圖。';
-  if ((r.note || '').indexOf('確認') !== -1) return '這張截圖和另一位成員重複。請改傳<b>本人</b>的訂閱畫面，要清楚並含信用卡後四碼。';
   return '請在記事本重新上傳一張看得清楚、含<b>信用卡後四碼</b>的訂閱截圖。';
 }
 function card(r, featured) {
@@ -581,8 +580,8 @@ function showUnlocked() {
   admin.hidden = !unlocked;
   updl.hidden = !unlocked;
   document.getElementById("uphint").textContent = unlocked
-    ? "搜名字、填後四碼、點狀態。相同後四碼會出現在上方黃區。改完按「下載新檔」。"
-    : "輸入密碼後可改狀態、登記後四碼。相同後四碼會立刻標出來。改完請下載檔案蓋掉 GitHub。";
+    ? "搜名字、填後四碼、點狀態。改完按「下載新檔」。"
+    : "輸入密碼後可改狀態、登記後四碼。改完請下載檔案蓋掉 GitHub。";
   upmsg.textContent = "";
   if (unlocked) drawAdmin();
 }
@@ -619,16 +618,6 @@ function paintStats() {
   if (sub) sub.textContent = sub.textContent.replace(/更新於\s+\S+\s+\S+/, "更新於 " + stampNow());
 }
 function last4(r) { return String(r[3] || "").replace(/\D/g, "").slice(-4); }
-function othersWith(tail, except) {
-  if (!/^\d{4}$/.test(tail)) return [];
-  return D.map(function (r, i) { return i; }).filter(function (i) {
-    return i !== except && last4(D[i]) === tail;
-  });
-}
-function dupNote(i) {
-  const same = othersWith(last4(D[i]), i).map(function (j) { return D[j][0]; });
-  return same.length ? ("後四碼與「" + same.join("、") + "」相同，需確認") : "需補件";
-}
 function markDirty() {
   dirty = true;
   updl.setAttribute("data-ready", "1");
@@ -636,38 +625,19 @@ function markDirty() {
 }
 function setTail(i, val) {
   D[i][3] = String(val || "").replace(/\D/g, "").slice(0, 4);
-  if (D[i][1] === "p" && othersWith(last4(D[i]), i).length) {
-    D[i][1] = "m";
-    D[i][2] = dupNote(i);
-    upmsg.textContent = D[i][0] + " 的後四碼和別人一樣，已改成需補件。若確認是不同人，再按一次「已繳費」。";
-  } else if (D[i][1] === "p") {
-    D[i][2] = "";
-    upmsg.textContent = D[i][0] + " 已登記後四碼 " + last4(D[i]) + "。";
-  } else {
-    upmsg.textContent = D[i][0] + (last4(D[i]) ? " 後四碼 " + last4(D[i]) : " 已清掉後四碼") + "。";
-  }
+  if (D[i][1] === "p") D[i][2] = "";
+  upmsg.textContent = D[i][0] + (last4(D[i]) ? " 後四碼 " + last4(D[i]) : " 已清掉後四碼") + "。";
   markDirty();
 }
 function setStatus(i, st) {
   const tail = last4(D[i]);
-  const same = othersWith(tail, i);
-  if (st === "p" && same.length) {
-    if (D[i][1] === "m" && (D[i][2] || "").indexOf("相同") !== -1) {
-      D[i][1] = "p";
-      D[i][2] = "";
-      upmsg.textContent = D[i][0] + " 已強制標成已繳費。後四碼仍與 " + same.map(function (j) { return D[j][0]; }).join("、") + " 相同。";
-    } else {
-      D[i][1] = "m";
-      D[i][2] = dupNote(i);
-      upmsg.textContent = D[i][0] + " 後四碼與「" + same.map(function (j) { return D[j][0]; }).join("、") + "」相同，先標需補件。確認是不同人再按一次「已繳費」。";
-    }
-  } else if (st === "p") {
+  if (st === "p") {
     D[i][1] = "p";
     D[i][2] = "";
-    upmsg.textContent = D[i][0] + " → 已繳費" + (tail ? "（" + tail + "）" : "。建議補後四碼，才能查重複") + "。";
+    upmsg.textContent = D[i][0] + " → 已繳費" + (tail ? "（" + tail + "）" : "") + "。";
   } else if (st === "m") {
     D[i][1] = "m";
-    D[i][2] = D[i][2] && D[i][2].indexOf("相同") !== -1 ? D[i][2] : (D[i][2] || "需補件");
+    D[i][2] = D[i][2] || "需補件";
     upmsg.textContent = D[i][0] + " → 需補件。";
   } else {
     D[i][1] = "u";
@@ -677,29 +647,15 @@ function setStatus(i, st) {
   }
   markDirty();
 }
-function drawDupes() {
-  const map = {};
-  D.forEach(function (r, i) {
-    const t = last4(r);
-    if (!t) return;
-    (map[t] || (map[t] = [])).push(r[0]);
-  });
-  const groups = Object.keys(map).filter(function (k) { return map[k].length > 1; }).sort();
-  if (!groups.length) { dupes.className = ""; dupes.innerHTML = ""; return; }
-  dupes.className = "show";
-  dupes.innerHTML = "<b>後四碼重複</b>" + groups.map(function (k) {
-    return "<div>" + k + " · " + map[k].join("、") + "</div>";
-  }).join("");
-}
 function drawAdmin() {
-  drawDupes();
+  dupes.className = "";
+  dupes.innerHTML = "";
   const t = (aq.value || "").trim().toLowerCase().replace(/\s+/g, "");
   const rows = D.map(function (r, i) { return { i: i, name: r[0], st: r[1], note: r[2], tail: last4(r) }; })
     .filter(function (r) { return !t || r.name.toLowerCase().replace(/\s+/g, "").indexOf(t) !== -1; });
   if (!rows.length) { adminlist.innerHTML = '<p class="uphint" style="padding:16px">找不到這個名字</p>'; return; }
   adminlist.innerHTML = rows.map(function (r) {
-    const dup = othersWith(r.tail, r.i).length > 0;
-    return '<div class="ad' + (dup ? " dup" : "") + '"><div><b>' + esc(r.name) + '</b><small>' + L[r.st] + (r.note ? " · " + esc(r.note) : "") + '</small></div>'
+    return '<div class="ad"><div><b>' + esc(r.name) + '</b><small>' + L[r.st] + (r.note ? " · " + esc(r.note) : "") + '</small></div>'
       + '<input class="tail" data-i="' + r.i + '" inputmode="numeric" maxlength="4" placeholder="後四碼" value="' + esc(r.tail) + '" aria-label="' + esc(r.name) + ' 後四碼">'
       + '<div class="adbtns">'
       + [["p","已繳費"],["m","需補件"],["u","未繳費"]].map(function (x) {
