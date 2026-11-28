@@ -326,17 +326,35 @@ main { padding: 16px 0 48px; }
 
 .upbtn{margin-top:14px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:800}
 .upbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 28px));background:var(--paper);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.28)}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100% - 28px));background:var(--paper);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.28)}
 dialog::backdrop{background:rgba(7,20,28,.5)}
-dialog form{padding:18px;display:grid;gap:10px}
+dialog form{padding:18px;display:grid;gap:10px;max-height:min(86vh,720px)}
 dialog h3{font-size:22px;font-weight:900}
 dialog label{font-size:14px;font-weight:800}
-dialog input,.upfile{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 12px}
+dialog input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 12px}
 .uphint{color:var(--soft);font-size:14px;font-weight:500}
-.uprow{display:flex;gap:8px}
+.uprow{display:flex;gap:8px;flex-wrap:wrap}
 .uprow button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--ink);color:var(--paper);font-weight:800;padding:0 14px}
-#upclose{background:var(--paper);color:var(--ink)}
+#upclose,#updl{background:var(--paper);color:var(--ink)}
+#updl[data-ready="1"]{background:var(--ok);color:#fff;border-color:var(--ok)}
 #upmsg{min-height:1.4em;font-weight:800}
+#admin{display:grid;gap:8px;min-height:0}
+#adminlist{overflow:auto;max-height:min(52vh,460px);border:1px solid var(--line);border-radius:14px}
+.ad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ad:last-child{border-bottom:0}
+.ad b{display:block;overflow-wrap:anywhere}
+.ad small{display:block;color:var(--soft);font-size:12px}
+.ad{grid-template-columns:minmax(0,1fr) 5.6em auto}
+.tail{width:5.6em;min-height:36px;text-align:center;letter-spacing:.12em;font-variant-numeric:tabular-nums;font-weight:800}
+.adbtns{display:flex;gap:6px;flex-wrap:wrap}
+.adbtns button{min-height:36px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:13px;font-weight:800;padding:0 10px}
+.adbtns button[aria-pressed="true"].p{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.adbtns button[aria-pressed="true"].m{background:var(--fixbg);color:var(--fix);border-color:var(--fix)}
+.adbtns button[aria-pressed="true"].u{background:var(--nobg);color:var(--no);border-color:var(--no)}
+#dupes{display:none;padding:12px 14px;border-radius:14px;background:var(--fixbg);color:var(--fix);font-size:14px;font-weight:700;line-height:1.55}
+#dupes.show{display:block}
+#dupes b{color:var(--ink)}
+.ad.dup{background:color-mix(in srgb,var(--fixbg) 70%, var(--paper));}
 </style>
 </head>
 <body>
@@ -346,8 +364,8 @@ dialog input,.upfile{width:100%;min-height:48px;border-radius:12px;border:1.5px 
     <div class="top">
       <div class="titles">
         <h1>團購-ahaboard群-繳費核對</h1>
-        <p class="sub">2026/11/27 · Ahaboard Plus · 年方案 $1,240 · 更新於 11/28 14:51</p>
-        <button type="button" class="upbtn" id="upbtn">上傳截圖</button>
+        <p class="sub">2026/11/27 · Ahaboard Plus · 年方案 $1,240 · 更新於 11/28 14:54</p>
+        <button type="button" class="upbtn" id="upbtn">團主更新</button>
       </div>
       <div class="ring" id="ring" role="img" aria-label="繳費完成比例">
         <div class="ring-inner" aria-hidden="true">
@@ -386,13 +404,21 @@ dialog input,.upfile{width:100%;min-height:48px;border-radius:12px;border:1.5px 
   </div>
 
 <dialog id="up"><form id="upform">
-<h3>上傳截圖</h3>
-<p class="uphint">輸入密碼後才能上傳。只判斷名單上的名字和卡片後四碼。照片只在這台電腦讀取，不會留在網站上。</p>
+<h3>團主更新</h3>
+<p class="uphint" id="uphint">輸入密碼後可改狀態、登記後四碼。相同後四碼會立刻標出來。改完請下載檔案蓋掉 GitHub。</p>
 <label for="pw">密碼</label>
 <input id="pw" type="password" autocomplete="current-password" required>
 <p id="upmsg" aria-live="polite"></p>
-<input id="upfile" class="upfile" type="file" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp" hidden>
-<div class="uprow"><button type="submit" id="upgo">確認</button><button type="button" id="upclose">關閉</button></div>
+<div id="admin" hidden>
+<input id="aq" type="search" placeholder="搜尋要改的名字" aria-label="搜尋要改的名字" autocomplete="off">
+<div id="dupes"></div>
+<div id="adminlist"></div>
+</div>
+<div class="uprow">
+<button type="submit" id="upgo">確認</button>
+<button type="button" id="updl" hidden>下載新檔</button>
+<button type="button" id="upclose">關閉</button>
+</div>
 </form></dialog>
 
 </main>
@@ -531,20 +557,36 @@ mark();
 render();
 
 const PASS = "c9658fcd6f3f7116860f0b3f0dff0015333b8a28607eb6361ee34689e3be3c45";
+const KNOWN4 = {"😊Yating":"0206","Cheryl💖":"1024","HY（👦🏻禹慎👧🏻瑀泫）":"8304","Chi":"7402","薇🅦🅔🅘":"3601","Sharon欣妤":"5369","明潔":"8709"};
+D.forEach(function (r) {
+  if (r.length < 4) r.push("");
+  if (!r[3] && KNOWN4[r[0]]) r[3] = KNOWN4[r[0]];
+});
 const up = document.getElementById("up");
 const upform = document.getElementById("upform");
 const pw = document.getElementById("pw");
 const upmsg = document.getElementById("upmsg");
-const upfile = document.getElementById("upfile");
+const admin = document.getElementById("admin");
+const adminlist = document.getElementById("adminlist");
+const dupes = document.getElementById("dupes");
+const aq = document.getElementById("aq");
 const upgo = document.getElementById("upgo");
+const updl = document.getElementById("updl");
 let unlocked = sessionStorage.getItem("ahaboard-up") === "1";
+let dirty = false;
 function showUnlocked() {
   pw.hidden = unlocked; pw.required = !unlocked;
   upform.querySelector("label").hidden = unlocked;
-  upgo.hidden = unlocked; upfile.hidden = !unlocked;
-  upmsg.textContent = unlocked ? "選擇截圖。" : "";
+  upgo.hidden = unlocked;
+  admin.hidden = !unlocked;
+  updl.hidden = !unlocked;
+  document.getElementById("uphint").textContent = unlocked
+    ? "搜名字、填後四碼、點狀態。相同後四碼會出現在上方黃區。改完按「下載新檔」。"
+    : "輸入密碼後可改狀態、登記後四碼。相同後四碼會立刻標出來。改完請下載檔案蓋掉 GitHub。";
+  upmsg.textContent = "";
+  if (unlocked) drawAdmin();
 }
-document.getElementById("upbtn").addEventListener("click", function () { showUnlocked(); up.showModal(); if (!unlocked) pw.focus(); });
+document.getElementById("upbtn").addEventListener("click", function () { showUnlocked(); up.showModal(); if (!unlocked) pw.focus(); else aq.focus(); });
 document.getElementById("upclose").addEventListener("click", function () { up.close(); });
 async function sha256(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -552,82 +594,10 @@ async function sha256(text) {
 }
 upform.addEventListener("submit", async function (e) {
   e.preventDefault();
+  if (unlocked) return;
   if ((await sha256(pw.value)) !== PASS) { upmsg.textContent = "密碼不對。"; return; }
   unlocked = true; sessionStorage.setItem("ahaboard-up", "1"); pw.value = ""; showUnlocked();
 });
-function fold(s) {
-  s = String(s).normalize("NFKC");
-  var out = "";
-  for (var i = 0; i < s.length; ) {
-    var cp = s.codePointAt(i);
-    i += cp > 0xFFFF ? 2 : 1;
-    if (cp >= 0x1F130 && cp <= 0x1F149) out += String.fromCharCode(65 + (cp - 0x1F130));
-    else if (cp >= 0x1F150 && cp <= 0x1F169) out += String.fromCharCode(65 + (cp - 0x1F150));
-    else if (cp >= 0x1F170 && cp <= 0x1F189) out += String.fromCharCode(65 + (cp - 0x1F170));
-    else if (cp >= 0x24B6 && cp <= 0x24CF) out += String.fromCharCode(65 + (cp - 0x24B6));
-    else if (cp >= 0x24D0 && cp <= 0x24E9) out += String.fromCharCode(97 + (cp - 0x24D0));
-    else if (cp >= 0xFF21 && cp <= 0xFF3A) out += String.fromCharCode(65 + (cp - 0xFF21));
-    else if (cp >= 0xFF41 && cp <= 0xFF5A) out += String.fromCharCode(97 + (cp - 0xFF41));
-    else out += String.fromCodePoint(cp);
-  }
-  return out;
-}
-function keysOf(name) {
-  var raw = fold(name);
-  var keys = [];
-  var compact = raw.toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]+/g, "");
-  if (compact.length >= 2) keys.push(compact);
-  var spaced = raw.toLowerCase().replace(/\s+/g, " ").trim();
-  if (spaced.length >= 2) keys.push(spaced);
-  (raw.match(/[A-Za-z][A-Za-z0-9]*/g) || []).forEach(function (w) { if (w.length >= 2) keys.push(w.toLowerCase()); });
-  (raw.match(/[\u3400-\u9fff]+/g) || []).forEach(function (w) { keys.push(w); });
-  return keys.filter(function (k, i, a) { return a.indexOf(k) === i; }).sort(function (x, y) { return y.length - x.length; });
-}
-function hasWord(text, word) {
-  if (/[\u3400-\u9fff]/.test(word)) return text.indexOf(word) !== -1;
-  return new RegExp("(^|[^a-z0-9])" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)").test(text);
-}
-function keyHit(text, k) {
-  if (/[\u3400-\u9fff]/.test(k)) return text.indexOf(k) !== -1;
-  if (k.length >= 4) return text.indexOf(k) !== -1 || hasWord(text, k);
-  return hasWord(text, k);
-}
-function matchMembers(text) {
-  var t = fold(text).toLowerCase();
-  var hits = [];
-  D.forEach(function (r, i) {
-    var keys = keysOf(r[0]);
-    var matched = keys.filter(function (k) { return keyHit(t, k); });
-    if (!matched.length) return;
-    hits.push({
-      i: i,
-      cjk: matched.some(function (k) { return /[\u3400-\u9fff]/.test(k); }),
-      best: Math.max.apply(null, matched.map(function (k) { return k.length; }))
-    });
-  });
-  if (!hits.length) return [];
-  var anyCjk = hits.some(function (h) { return h.cjk; });
-  var keep = anyCjk ? hits.filter(function (h) { return h.cjk; }) : hits.filter(function (h) {
-    return !/[㐀-鿿]/.test(fold(D[h.i][0]));
-  });
-  if (!keep.length) keep = hits;
-  return keep.map(function (h) { return h.i; });
-}
-function cardTail(text) {
-  const t = text.replace(/\s+/g, " ");
-  const skip = /^(19|20)\d{2}$|^1240$|^2090$|^0850$/;
-  const pats = [
-    /(?:visa|mastercard|jcb|amex|american express)[^\d]{0,20}(\d{4})/i,
-    /(?:後四碼|末四碼|last\s*4)[^\d]{0,12}(\d{4})/i,
-    /(?:[•·●○*xX]{2,}|\.{2,}|…|••••)[^\d]{0,10}(\d{4})/,
-    /(?:\d{4}[\s-]){3}(\d{4})/
-  ];
-  for (let i = 0; i < pats.length; i++) {
-    const m = t.match(pats[i]);
-    if (m && !skip.test(m[1])) return m[1];
-  }
-  return "";
-}
 function stampNow() {
   const d = new Date();
   const z = function (n) { return String(n).padStart(2, "0"); };
@@ -648,48 +618,126 @@ function paintStats() {
   const sub = document.querySelector(".sub");
   if (sub) sub.textContent = sub.textContent.replace(/更新於\s+\S+\s+\S+/, "更新於 " + stampNow());
 }
+function last4(r) { return String(r[3] || "").replace(/\D/g, "").slice(-4); }
+function othersWith(tail, except) {
+  if (!/^\d{4}$/.test(tail)) return [];
+  return D.map(function (r, i) { return i; }).filter(function (i) {
+    return i !== except && last4(D[i]) === tail;
+  });
+}
+function dupNote(i) {
+  const same = othersWith(last4(D[i]), i).map(function (j) { return D[j][0]; });
+  return same.length ? ("後四碼與「" + same.join("、") + "」相同，需確認") : "需補件";
+}
+function markDirty() {
+  dirty = true;
+  updl.setAttribute("data-ready", "1");
+  paintStats(); render(); drawAdmin();
+}
+function setTail(i, val) {
+  D[i][3] = String(val || "").replace(/\D/g, "").slice(0, 4);
+  if (D[i][1] === "p" && othersWith(last4(D[i]), i).length) {
+    D[i][1] = "m";
+    D[i][2] = dupNote(i);
+    upmsg.textContent = D[i][0] + " 的後四碼和別人一樣，已改成需補件。若確認是不同人，再按一次「已繳費」。";
+  } else if (D[i][1] === "p") {
+    D[i][2] = "";
+    upmsg.textContent = D[i][0] + " 已登記後四碼 " + last4(D[i]) + "。";
+  } else {
+    upmsg.textContent = D[i][0] + (last4(D[i]) ? " 後四碼 " + last4(D[i]) : " 已清掉後四碼") + "。";
+  }
+  markDirty();
+}
+function setStatus(i, st) {
+  const tail = last4(D[i]);
+  const same = othersWith(tail, i);
+  if (st === "p" && same.length) {
+    if (D[i][1] === "m" && (D[i][2] || "").indexOf("相同") !== -1) {
+      D[i][1] = "p";
+      D[i][2] = "";
+      upmsg.textContent = D[i][0] + " 已強制標成已繳費。後四碼仍與 " + same.map(function (j) { return D[j][0]; }).join("、") + " 相同。";
+    } else {
+      D[i][1] = "m";
+      D[i][2] = dupNote(i);
+      upmsg.textContent = D[i][0] + " 後四碼與「" + same.map(function (j) { return D[j][0]; }).join("、") + "」相同，先標需補件。確認是不同人再按一次「已繳費」。";
+    }
+  } else if (st === "p") {
+    D[i][1] = "p";
+    D[i][2] = "";
+    upmsg.textContent = D[i][0] + " → 已繳費" + (tail ? "（" + tail + "）" : "。建議補後四碼，才能查重複") + "。";
+  } else if (st === "m") {
+    D[i][1] = "m";
+    D[i][2] = D[i][2] && D[i][2].indexOf("相同") !== -1 ? D[i][2] : (D[i][2] || "需補件");
+    upmsg.textContent = D[i][0] + " → 需補件。";
+  } else {
+    D[i][1] = "u";
+    D[i][2] = "";
+    D[i][3] = "";
+    upmsg.textContent = D[i][0] + " → 未繳費。";
+  }
+  markDirty();
+}
+function drawDupes() {
+  const map = {};
+  D.forEach(function (r, i) {
+    const t = last4(r);
+    if (!t) return;
+    (map[t] || (map[t] = [])).push(r[0]);
+  });
+  const groups = Object.keys(map).filter(function (k) { return map[k].length > 1; }).sort();
+  if (!groups.length) { dupes.className = ""; dupes.innerHTML = ""; return; }
+  dupes.className = "show";
+  dupes.innerHTML = "<b>後四碼重複</b>" + groups.map(function (k) {
+    return "<div>" + k + " · " + map[k].join("、") + "</div>";
+  }).join("");
+}
+function drawAdmin() {
+  drawDupes();
+  const t = (aq.value || "").trim().toLowerCase().replace(/\s+/g, "");
+  const rows = D.map(function (r, i) { return { i: i, name: r[0], st: r[1], note: r[2], tail: last4(r) }; })
+    .filter(function (r) { return !t || r.name.toLowerCase().replace(/\s+/g, "").indexOf(t) !== -1; });
+  if (!rows.length) { adminlist.innerHTML = '<p class="uphint" style="padding:16px">找不到這個名字</p>'; return; }
+  adminlist.innerHTML = rows.map(function (r) {
+    const dup = othersWith(r.tail, r.i).length > 0;
+    return '<div class="ad' + (dup ? " dup" : "") + '"><div><b>' + esc(r.name) + '</b><small>' + L[r.st] + (r.note ? " · " + esc(r.note) : "") + '</small></div>'
+      + '<input class="tail" data-i="' + r.i + '" inputmode="numeric" maxlength="4" placeholder="後四碼" value="' + esc(r.tail) + '" aria-label="' + esc(r.name) + ' 後四碼">'
+      + '<div class="adbtns">'
+      + [["p","已繳費"],["m","需補件"],["u","未繳費"]].map(function (x) {
+        return '<button type="button" class="' + x[0] + '" data-i="' + r.i + '" data-st="' + x[0] + '" aria-pressed="' + (r.st === x[0] ? "true" : "false") + '">' + x[1] + '</button>';
+      }).join("") + '</div></div>';
+  }).join("");
+}
+aq.addEventListener("input", drawAdmin);
+adminlist.addEventListener("click", function (e) {
+  const b = e.target.closest("button[data-i]");
+  if (!b) return;
+  setStatus(+b.dataset.i, b.dataset.st);
+});
+adminlist.addEventListener("change", function (e) {
+  const inp = e.target.closest("input.tail");
+  if (!inp) return;
+  setTail(+inp.dataset.i, inp.value);
+});
 function exportHtml() {
   const html = document.documentElement.cloneNode(true);
   const list = html.querySelector("#list"); if (list) list.innerHTML = "";
   const spot = html.querySelector("#spot"); if (spot) { spot.innerHTML = ""; spot.setAttribute("hidden", ""); }
   const sheet = html.querySelector("#sheet"); if (sheet) sheet.setAttribute("hidden", "");
-  ["pp", "c-all", "c-p", "c-m", "c-u", "showing"].forEach(function (id) { const el = html.querySelector("#" + id); if (el) el.textContent = ""; });
+  ["pp", "c-all", "c-p", "c-m", "c-u", "showing", "adminlist", "upmsg", "dupes"].forEach(function (id) { const el = html.querySelector("#" + id); if (el) el.textContent = ""; });
   const ring = html.querySelector("#ring"); if (ring) ring.style.background = "";
-  const box = html.querySelector("#pw"); if (box) box.setAttribute("value", "");
-  const sc = Array.from(html.querySelectorAll("script")).find(function (n) { return n.textContent.indexOf("const D=[") !== -1; });
+  const box = html.querySelector("#pw"); if (box) { box.setAttribute("value", ""); box.value = ""; }
+  const aqEl = html.querySelector("#aq"); if (aqEl) aqEl.setAttribute("value", "");
+  const sc = Array.from(html.querySelectorAll("script")).find(function (n) { return n.textContent.indexOf("const D=") !== -1; });
   sc.textContent = sc.textContent.replace(/const D=\[[\s\S]*?\];/, "const D=" + JSON.stringify(D).replace(/</g, "\\u003c") + ";");
   return "<!DOCTYPE html>\n" + html.outerHTML;
 }
-upfile.addEventListener("change", async function () {
-  const file = upfile.files && upfile.files[0];
-  upfile.value = "";
-  if (!file || !unlocked) return;
-  upmsg.textContent = "正在讀圖，第一次會稍等…";
-  try {
-    if (!window.Tesseract) {
-      await new Promise(function (resolve, reject) {
-        const sc = document.createElement("script");
-        sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-        sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc);
-      });
-    }
-    const worker = await Tesseract.createWorker("eng+chi_tra");
-    const out = await worker.recognize(file);
-    await worker.terminate();
-        const text = out.data.text || "";
-    const hits = matchMembers(text);
-    const tail = cardTail(text);
-    if (!hits.length) { upmsg.textContent = "對不到名單上的名字，狀態沒改。"; return; }
-    const st = tail ? "p" : "m";
-    const note = tail ? "" : "截圖沒有看清卡片後四碼";
-    hits.forEach(function (i) { D[i] = [D[i][0], st, note]; });
-    paintStats(); render();
-    upmsg.textContent = hits.map(function (i) { return D[i][0]; }).join("、") + " 已改成" + L[st] + "。正在下載新的 index.html，請用它蓋掉 GitHub 上的檔案。";
-    const blob = new Blob([exportHtml()], { type: "text/html" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "index.html"; a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-  } catch (err) { upmsg.textContent = "讀圖失敗，請改傳 jpg。"; }
+updl.addEventListener("click", function () {
+  const blob = new Blob([exportHtml()], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "index.html"; a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  dirty = false;
+  upmsg.textContent = "已下載。請用這個檔蓋掉 GitHub 上的 index.html。";
 });
 }
 </script>
