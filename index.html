@@ -346,7 +346,7 @@ dialog input,.upfile{width:100%;min-height:48px;border-radius:12px;border:1.5px 
     <div class="top">
       <div class="titles">
         <h1>團購-ahaboard群-繳費核對</h1>
-        <p class="sub">2026/11/27 · Ahaboard Plus · 年方案 $1,240 · 更新於 11/28 14:22</p>
+        <p class="sub">2026/11/27 · Ahaboard Plus · 年方案 $1,240 · 更新於 11/28 14:32</p>
         <button type="button" class="upbtn" id="upbtn">上傳截圖</button>
       </div>
       <div class="ring" id="ring" role="img" aria-label="繳費完成比例">
@@ -387,11 +387,11 @@ dialog input,.upfile{width:100%;min-height:48px;border-radius:12px;border:1.5px 
 
 <dialog id="up"><form id="upform">
 <h3>上傳截圖</h3>
-<p class="uphint">輸入密碼後才能上傳。照片只在這台電腦讀取，用來改狀態，不會留在網站上。</p>
+<p class="uphint">輸入密碼後才能上傳。只判斷名單上的名字和卡片後四碼。照片只在這台電腦讀取，不會留在網站上。</p>
 <label for="pw">密碼</label>
 <input id="pw" type="password" autocomplete="current-password" required>
 <p id="upmsg" aria-live="polite"></p>
-<input id="upfile" class="upfile" type="file" accept="image/*" hidden>
+<input id="upfile" class="upfile" type="file" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp" hidden>
 <div class="uprow"><button type="submit" id="upgo">確認</button><button type="button" id="upclose">關閉</button></div>
 </form></dialog>
 
@@ -399,7 +399,7 @@ dialog input,.upfile{width:100%;min-height:48px;border-radius:12px;border:1.5px 
 <!-- 更新名單：改下面的 D。每筆是 [顯示名稱, 狀態, 備註]；p 已繳費、m 需補件、u 未繳費。 -->
 <script>
 {
-const D=[["小孟", "p", ""], ["小魚", "p", ""], ["小雯子", "u", ""], ["王小妮", "p", ""], ["如媛", "p", ""], ["林鳥婷", "p", ""], ["邱啾啾", "u", ""], ["明潔", "u", ""], ["依儒", "u", ""], ["盈", "p", ""], ["柯建民", "p", ""], ["莓姬", "p", ""], ["啦啦啦啦啦", "p", ""], ["萘", "p", ""], ["雅棋", "u", ""], ["董小潔", "p", ""], ["儂", "p", ""], ["鄭夏美", "p", ""], ["賴廷治", "u", ""], ["靜怡", "p", ""], ["魏郁純", "p", ""], ["簡郁蘋", "u", ""], ["Amanda", "p", ""], ["Annie Huang", "u", ""], ["Becky", "u", ""], ["Cecilia", "p", ""], ["Chao", "u", ""], ["Chi", "u", ""], ["chi chi", "u", ""], ["Chin Kuan Lin", "p", ""], ["Dacy呂小呱", "p", ""], ["Dome 多美", "p", ""], ["Elena", "p", ""], ["Elle", "p", ""], ["Esa Peng", "p", ""], ["Gwynith", "p", ""], ["Jessie", "p", ""], ["Jessie Wu", "p", ""], ["JiaYi", "p", ""], ["Jodi", "u", ""], ["Kristi", "p", ""], ["Lynn琳", "u", ""], ["Megan", "p", ""], ["Melody", "u", ""], ["Mike Tsao", "u", ""], ["Miranda", "m", "後四碼被遮住看不清"], ["Nina", "p", ""], ["Ophelia Wang", "p", ""], ["Peggy Den", "u", ""], ["Ping Hsieh", "u", ""], ["Selina", "m", "翻拍模糊，後四碼看不清"], ["Serena Weng", "u", ""], ["Sharon欣妤", "u", ""], ["Shasha 一晴", "u", ""], ["Sherry", "p", ""], ["shiny", "u", ""], ["Silviaaa", "p", ""], ["sky", "m", "截圖沒有卡片後四碼"], ["Stacy", "p", ""], ["Stella Kuo", "p", ""], ["Tammy", "p", ""], ["Vanessa Tsai", "p", ""], ["Vian", "p", ""], ["wei", "p", ""], ["Ying", "p", ""], ["yu yu ting", "p", ""], ["Yuris", "p", ""], ["妙麗🎨", "u", ""], ["阿尼🐒", "p", ""], ["薇🅦🅔🅘", "u", ""], ["Sue✨", "m", "翻拍模糊，後四碼看不清"], ["🎀小菁💕", "u", ""], ["🐈貓媽🐈‍⬛", "p", ""], ["😊小狐狸🦊", "p", ""], ["😊ling", "p", ""], ["景雯（阿東）", "u", ""], ["點點(瀅婕）", "p", ""], ["Clare👣", "u", ""], ["Erika🎠", "p", ""], ["立方_亮の媽媽", "p", ""], ["符秝稘（阿寶）", "p", ""], ["Cheryl💖", "u", ""], ["♡ ღ咕咕寶🧸", "u", ""], ["⭐鮪魚，粉圓媽", "p", ""], ["😊Yating", "p", ""], ["Kyo Lu 🎉", "m", "截圖與另一位成員相同，需確認"], ["Sarah(君)", "m", "第一張截圖與另一位成員相同，需確認本人訂閱"], ["^()^Kiwi", "u", ""], ["😊Nicole❤️", "p", ""], ["Jessie潔西🇹🇼", "p", ""], ["🐷Cynthia🌈", "p", ""], ["雅婷(棠、軒 媽咪）", "p", ""], ["HY（👦🏻禹慎👧🏻瑀泫）", "u", ""], ["🎉Erinlynn。", "p", ""], ["愛蜜莉🐯-ISTP-T", "m", "截圖沒拍到卡片後四碼"], ["🍭Sally Shih", "p", ""], ["💕 Peiying 💕", "u", ""], ["💖羚 （Grace)💕", "m", "截圖沒有卡片後四碼"], ["Nita🐢🐢（✨極光💫）", "u", ""], ["!姿吟（祥瑞、辰泰媽咪）", "m", "翻拍照片沒拍到卡片後四碼"], ["🍎榆喬NiniAmber", "p", ""], ["😊Angela愷愷&甯甯", "p", ""], ["Yun-Shan Hsiao", "p", ""], ["🌈Eileen☀️宣衡·宣寰☀️", "m", "截圖沒有卡片後四碼"], ["孟芳-永達財富管理顧問（芯💕）", "p", ""], ["😊Judy嘉慰☀️依+蓉+誼+傑", "u", ""], ["🎄周凱莉 Carrie Chou", "u", ""], ["📚🎵 ivy' small hope", "p", ""], ["哈媽(頤Olivia & 諾Jonas", "p", ""]];
+const D=[["小孟", "p", ""], ["小魚", "p", ""], ["小雯子", "u", ""], ["王小妮", "p", ""], ["如媛", "p", ""], ["林鳥婷", "p", ""], ["邱啾啾", "u", ""], ["明潔", "u", ""], ["依儒", "u", ""], ["盈", "p", ""], ["柯建民", "p", ""], ["莓姬", "p", ""], ["啦啦啦啦啦", "p", ""], ["萘", "p", ""], ["雅棋", "u", ""], ["董小潔", "p", ""], ["儂", "p", ""], ["鄭夏美", "p", ""], ["賴廷治", "u", ""], ["靜怡", "p", ""], ["魏郁純", "p", ""], ["簡郁蘋", "u", ""], ["Amanda", "p", ""], ["Annie Huang", "u", ""], ["Becky", "u", ""], ["Cecilia", "p", ""], ["Chao", "u", ""], ["Chi", "p", ""], ["chi chi", "u", ""], ["Chin Kuan Lin", "p", ""], ["Dacy呂小呱", "p", ""], ["Dome 多美", "p", ""], ["Elena", "p", ""], ["Elle", "p", ""], ["Esa Peng", "p", ""], ["Gwynith", "p", ""], ["Jessie", "p", ""], ["Jessie Wu", "p", ""], ["JiaYi", "p", ""], ["Jodi", "u", ""], ["Kristi", "p", ""], ["Lynn琳", "u", ""], ["Megan", "p", ""], ["Melody", "u", ""], ["Mike Tsao", "u", ""], ["Miranda", "m", "後四碼被遮住看不清"], ["Nina", "p", ""], ["Ophelia Wang", "p", ""], ["Peggy Den", "u", ""], ["Ping Hsieh", "u", ""], ["Selina", "m", "翻拍模糊，後四碼看不清"], ["Serena Weng", "u", ""], ["Sharon欣妤", "u", ""], ["Shasha 一晴", "u", ""], ["Sherry", "p", ""], ["shiny", "u", ""], ["Silviaaa", "p", ""], ["sky", "m", "截圖沒有卡片後四碼"], ["Stacy", "p", ""], ["Stella Kuo", "p", ""], ["Tammy", "p", ""], ["Vanessa Tsai", "p", ""], ["Vian", "p", ""], ["wei", "p", ""], ["Ying", "p", ""], ["yu yu ting", "p", ""], ["Yuris", "p", ""], ["妙麗🎨", "u", ""], ["阿尼🐒", "p", ""], ["薇🅦🅔🅘", "u", ""], ["Sue✨", "m", "翻拍模糊，後四碼看不清"], ["🎀小菁💕", "u", ""], ["🐈貓媽🐈‍⬛", "p", ""], ["😊小狐狸🦊", "p", ""], ["😊ling", "p", ""], ["景雯（阿東）", "u", ""], ["點點(瀅婕）", "p", ""], ["Clare👣", "u", ""], ["Erika🎠", "p", ""], ["立方_亮の媽媽", "p", ""], ["符秝稘（阿寶）", "p", ""], ["Cheryl💖", "p", ""], ["♡ ღ咕咕寶🧸", "u", ""], ["⭐鮪魚，粉圓媽", "p", ""], ["😊Yating", "p", ""], ["Kyo Lu 🎉", "m", "截圖與另一位成員相同，需確認"], ["Sarah(君)", "m", "第一張截圖與另一位成員相同，需確認本人訂閱"], ["^()^Kiwi", "u", ""], ["😊Nicole❤️", "p", ""], ["Jessie潔西🇹🇼", "p", ""], ["🐷Cynthia🌈", "p", ""], ["雅婷(棠、軒 媽咪）", "p", ""], ["HY（👦🏻禹慎👧🏻瑀泫）", "p", ""], ["🎉Erinlynn。", "p", ""], ["愛蜜莉🐯-ISTP-T", "m", "截圖沒拍到卡片後四碼"], ["🍭Sally Shih", "p", ""], ["💕 Peiying 💕", "u", ""], ["💖羚 （Grace)💕", "m", "截圖沒有卡片後四碼"], ["Nita🐢🐢（✨極光💫）", "u", ""], ["!姿吟（祥瑞、辰泰媽咪）", "m", "翻拍照片沒拍到卡片後四碼"], ["🍎榆喬NiniAmber", "p", ""], ["😊Angela愷愷&甯甯", "p", ""], ["Yun-Shan Hsiao", "p", ""], ["🌈Eileen☀️宣衡·宣寰☀️", "m", "截圖沒有卡片後四碼"], ["孟芳-永達財富管理顧問（芯💕）", "p", ""], ["😊Judy嘉慰☀️依+蓉+誼+傑", "u", ""], ["🎄周凱莉 Carrie Chou", "u", ""], ["📚🎵 ivy' small hope", "p", ""], ["哈媽(頤Olivia & 諾Jonas", "p", ""]];
 
 const L = { p: '已繳費', m: '需補件', u: '未繳費' };
 const cnt = { p: 0, m: 0, u: 0 };
@@ -555,29 +555,51 @@ upform.addEventListener("submit", async function (e) {
   if ((await sha256(pw.value)) !== PASS) { upmsg.textContent = "密碼不對。"; return; }
   unlocked = true; sessionStorage.setItem("ahaboard-up", "1"); pw.value = ""; showUnlocked();
 });
-function tokensOf(name) {
-  const t = name.normalize("NFKC");
-  return { latin: (t.match(/[A-Za-z0-9]{3,}/g) || []).map(function (w) { return w.toLowerCase(); }), cjk: t.match(/[\u3400-\u9fff]{2,}/g) || [] };
+function keysOf(name) {
+  const raw = name.normalize("NFKC");
+  const noEmoji = raw.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, " ").replace(/[\u2600-\u27BF]/g, " ");
+  const keys = [];
+  const compact = noEmoji.toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]+/g, "");
+  if (compact.length >= 2) keys.push(compact);
+  const spaced = noEmoji.toLowerCase().replace(/\s+/g, " ").trim();
+  if (spaced.length >= 2) keys.push(spaced);
+  (noEmoji.match(/[A-Za-z][A-Za-z0-9]*/g) || []).forEach(function (w) { if (w.length >= 2) keys.push(w.toLowerCase()); });
+  (noEmoji.match(/[\u3400-\u9fff]{2,}/g) || []).forEach(function (w) { keys.push(w); });
+  return keys.filter(function (k, i, a) { return a.indexOf(k) === i; }).sort(function (x, y) { return y.length - x.length; });
 }
 function hasWord(text, word) {
+  if (/[\u3400-\u9fff]/.test(word)) return text.indexOf(word) !== -1;
   return new RegExp("(^|[^a-z0-9])" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)").test(text);
 }
 function matchMembers(text) {
   const t = text.normalize("NFKC").toLowerCase();
   const hits = [];
   D.forEach(function (r, i) {
-    const tk = tokensOf(r[0]);
-    if (tk.latin.some(function (w) { return hasWord(t, w); }) || tk.cjk.some(function (w) { return t.indexOf(w) !== -1; })) hits.push(i);
+    const keys = keysOf(r[0]);
+    const hit = keys.some(function (k) { return k.length >= 4 ? t.indexOf(k) !== -1 : hasWord(t, k); });
+    if (hit) hits.push(i);
   });
-  return hits;
+  return hits.filter(function (i) {
+    const mine = keysOf(D[i][0])[0] || "";
+    return !hits.some(function (j) {
+      if (j === i) return false;
+      const other = keysOf(D[j][0])[0] || "";
+      return other.length > mine.length && other.indexOf(mine) !== -1 && (t.indexOf(other) !== -1 || hasWord(t, other));
+    });
+  });
 }
 function cardTail(text) {
   const t = text.replace(/\s+/g, " ");
-  const pats = [/visa[^\d]{0,16}(\d{4})/i, /mastercard[^\d]{0,16}(\d{4})/i, /[•·*]{2,}[^\d]{0,8}(\d{4})/, /(?:\.{3}|…)[^\d]{0,8}(\d{4})/, /後四碼[^\d]{0,10}(\d{4})/];
+  const skip = /^(19|20)\d{2}$|^1240$|^2090$|^0850$/;
+  const pats = [
+    /(?:visa|mastercard|jcb|amex|american express)[^\d]{0,20}(\d{4})/i,
+    /(?:後四碼|末四碼|last\s*4)[^\d]{0,12}(\d{4})/i,
+    /(?:[•·●○*xX]{2,}|\.{2,}|…|••••)[^\d]{0,10}(\d{4})/,
+    /(?:\d{4}[\s-]){3}(\d{4})/
+  ];
   for (let i = 0; i < pats.length; i++) {
     const m = t.match(pats[i]);
-    if (!m || /^(19|20)\d{2}$/.test(m[1]) || m[1] === "1240" || m[1] === "2090" || m[1] === "0850") continue;
-    return m[1];
+    if (m && !skip.test(m[1])) return m[1];
   }
   return "";
 }
@@ -629,15 +651,15 @@ upfile.addEventListener("change", async function () {
     const worker = await Tesseract.createWorker("eng+chi_tra");
     const out = await worker.recognize(file);
     await worker.terminate();
-    const text = out.data.text || "";
-    const hasProduct = /ahaboard/i.test(text), hasPrice = /1[,.]?\s?240/.test(text);
-    const tail = cardTail(text), hits = matchMembers(text);
-    if (!hasProduct || !hasPrice) { upmsg.textContent = "這張不像 Ahaboard 的 $1,240 訂閱截圖，狀態沒改。"; return; }
-    if (hits.length !== 1) { upmsg.textContent = hits.length ? "對到多個人，狀態沒改：" + hits.map(function (i) { return D[i][0]; }).join("、") : "讀不到名單上的名字，狀態沒改。"; return; }
+        const text = out.data.text || "";
+    const hits = matchMembers(text);
+    const tail = cardTail(text);
+    if (!hits.length) { upmsg.textContent = "對不到名單上的名字，狀態沒改。"; return; }
     const st = tail ? "p" : "m";
-    D[hits[0]] = [D[hits[0]][0], st, tail ? "" : "截圖沒有看清卡片後四碼"];
+    const note = tail ? "" : "截圖沒有看清卡片後四碼";
+    hits.forEach(function (i) { D[i] = [D[i][0], st, note]; });
     paintStats(); render();
-    upmsg.textContent = D[hits[0]][0] + " 已改成" + L[st] + "。正在下載新的 index.html，請用它蓋掉 GitHub 上的檔案。";
+    upmsg.textContent = hits.map(function (i) { return D[i][0]; }).join("、") + " 已改成" + L[st] + "。正在下載新的 index.html，請用它蓋掉 GitHub 上的檔案。";
     const blob = new Blob([exportHtml()], { type: "text/html" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "index.html"; a.click();
