@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e4c5c">
 <meta name="description" content="Ahaboard Plus 團購繳費核對。輸入名字即可查看已繳費、需補件或未繳費。">
-<title>Ahaboard Plus 團購繳費核對</title>
+<title>團購-ahaboard群-繳費核對</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -69,8 +69,9 @@ header {
 .titles { min-width: 0; }
 .eyebrow { font-size: 14px; font-weight: 700; opacity: .82; }
 h1 {
-  margin-top: 6px;
+  margin-top: 0;
   font-size: clamp(34px, 6vw, 48px);
+  text-wrap: balance;
   line-height: 1.05;
   font-weight: 900;
   letter-spacing: -.03em;
@@ -105,29 +106,10 @@ h1 {
 }
 .ring-inner small { font-size: .48em; margin-left: 1px; }
 .ring-sub { margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: .12em; opacity: .85; }
-.prog { margin-top: 22px; }
-.bar {
-  display: flex;
-  height: 14px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(255,255,255,.14);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
-}
-.bar i { display: block; height: 100%; }
-.bar i.p { background: #3ddc97; }
-.bar i.m { background: #ffc14d; }
-.bar i.u { background: #ff8b80; }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 14px; font-weight: 700; }
-.legend li { display: flex; align-items: center; gap: 6px; }
-.legend b { font-variant-numeric: tabular-nums; }
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
 .dot.p { background: var(--ok); }
 .dot.m { background: var(--fix); }
 .dot.u { background: var(--no); }
-header .dot.p { background: #3ddc97; }
-header .dot.m { background: #ffc14d; }
-header .dot.u { background: #ff8b80; }
 .dock {
   position: sticky;
   top: 0;
@@ -341,6 +323,20 @@ main { padding: 16px 0 48px; }
   .card { animation: none; }
   .seg { transition: none; }
 }
+
+.upbtn{margin-top:14px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:800}
+.upbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 28px));background:var(--paper);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.28)}
+dialog::backdrop{background:rgba(7,20,28,.5)}
+dialog form{padding:18px;display:grid;gap:10px}
+dialog h3{font-size:22px;font-weight:900}
+dialog label{font-size:14px;font-weight:800}
+dialog input,.upfile{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 12px}
+.uphint{color:var(--soft);font-size:14px;font-weight:500}
+.uprow{display:flex;gap:8px}
+.uprow button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--ink);color:var(--paper);font-weight:800;padding:0 14px}
+#upclose{background:var(--paper);color:var(--ink)}
+#upmsg{min-height:1.4em;font-weight:800}
 </style>
 </head>
 <body>
@@ -349,9 +345,9 @@ main { padding: 16px 0 48px; }
   <div class="wrap">
     <div class="top">
       <div class="titles">
-        <p class="eyebrow">團購-ahaboard群 · 2026/11/27</p>
-        <h1>繳費核對</h1>
-        <p class="sub">Ahaboard Plus · 年方案 $1,240 · 更新於 11/28 13:58</p>
+        <h1>團購-ahaboard群-繳費核對</h1>
+        <p class="sub">2026/11/27 · Ahaboard Plus · 年方案 $1,240 · 更新於 11/28 14:22</p>
+        <button type="button" class="upbtn" id="upbtn">上傳截圖</button>
       </div>
       <div class="ring" id="ring" role="img" aria-label="繳費完成比例">
         <div class="ring-inner" aria-hidden="true">
@@ -359,14 +355,6 @@ main { padding: 16px 0 48px; }
           <span class="ring-sub">已繳</span>
         </div>
       </div>
-    </div>
-    <div class="prog">
-      <div class="bar" id="bar" aria-hidden="true"></div>
-      <ul class="legend">
-        <li><i class="dot p" aria-hidden="true"></i>已繳費 <b id="n-p"></b></li>
-        <li><i class="dot m" aria-hidden="true"></i>需補件 <b id="n-m"></b></li>
-        <li><i class="dot u" aria-hidden="true"></i>未繳費 <b id="n-u"></b></li>
-      </ul>
     </div>
   </div>
 </header>
@@ -396,6 +384,17 @@ main { padding: 16px 0 48px; }
     </div>
     <p class="note"><strong>需補件</strong>的朋友，請在記事本重新上傳看得清楚、含<strong>信用卡後四碼</strong>的訂閱截圖。名單有誤請私訊團主。</p>
   </div>
+
+<dialog id="up"><form id="upform">
+<h3>上傳截圖</h3>
+<p class="uphint">輸入密碼後才能上傳。照片只在這台電腦讀取，用來改狀態，不會留在網站上。</p>
+<label for="pw">密碼</label>
+<input id="pw" type="password" autocomplete="current-password" required>
+<p id="upmsg" aria-live="polite"></p>
+<input id="upfile" class="upfile" type="file" accept="image/*" hidden>
+<div class="uprow"><button type="submit" id="upgo">確認</button><button type="button" id="upclose">關閉</button></div>
+</form></dialog>
+
 </main>
 <!-- 更新名單：改下面的 D。每筆是 [顯示名稱, 狀態, 備註]；p 已繳費、m 需補件、u 未繳費。 -->
 <script>
@@ -463,16 +462,11 @@ function render() {
   const rs = named.filter(function (r) { return f === 'all' || r.st === f; });
   const widened = !!(t && rs.length === 0 && named.length);
   const shown = widened ? named : rs;
-  if (widened) {
-    showing.textContent = '「' + L[f] + '」裡沒有「' + raw + '」。改顯示全部狀態，共 ' + shown.length + ' 人';
-  } else if (t && shown.length === 1) {
-    showing.textContent = '找到 1 人 · ' + shown[0].name + ' · ' + L[shown[0].st];
-  } else {
-    const bits = [f === 'all' ? '全部' : L[f]];
-    if (raw) bits.push('搜尋「' + raw + '」');
-    bits.push(shown.length + ' 人');
-    showing.textContent = bits.join(' · ');
-  }
+  showing.hidden = !t;
+  if (!t) showing.textContent = '';
+  else if (widened) showing.textContent = '「' + L[f] + '」裡沒有「' + raw + '」。改顯示全部狀態，共 ' + shown.length + ' 人';
+  else if (shown.length === 1) showing.textContent = '找到 1 人 · ' + shown[0].name + ' · ' + L[shown[0].st];
+  else showing.textContent = '搜尋「' + raw + '」 · ' + shown.length + ' 人';
   const asCards = !!(t && shown.length > 0 && shown.length <= 3);
   if (asCards) {
     spot.hidden = false;
@@ -490,9 +484,6 @@ function render() {
 }
 
 document.getElementById('pp').textContent = String(Math.round(cnt.p / denom * 100));
-document.getElementById('n-p').textContent = String(cnt.p);
-document.getElementById('n-m').textContent = String(cnt.m);
-document.getElementById('n-u').textContent = String(cnt.u);
 document.getElementById('c-all').textContent = String(N);
 document.getElementById('c-p').textContent = String(cnt.p);
 document.getElementById('c-m').textContent = String(cnt.m);
@@ -502,10 +493,6 @@ const b = a + cnt.m / denom * 100;
 const ring = document.getElementById('ring');
 ring.style.background = 'conic-gradient(from -90deg, #3ddc97 0% ' + a + '%, #ffc14d ' + a + '% ' + b + '%, rgba(255,255,255,.22) ' + b + '% 100%)';
 ring.setAttribute('aria-label', '已繳費 ' + Math.round(a) + '%，' + cnt.p + ' / ' + N + ' 人');
-document.getElementById('bar').innerHTML = ['p', 'm', 'u'].map(function (k) {
-  return '<i class="' + k + '" style="width:' + (cnt[k] / denom * 100) + '%"></i>';
-}).join('');
-
 segs.addEventListener('click', function (e) {
   const btn = e.target.closest('[role="radio"]');
   if (!btn) return;
@@ -542,6 +529,121 @@ clearBtn.addEventListener('click', function () {
 });
 mark();
 render();
+
+const PASS = "c9658fcd6f3f7116860f0b3f0dff0015333b8a28607eb6361ee34689e3be3c45";
+const up = document.getElementById("up");
+const upform = document.getElementById("upform");
+const pw = document.getElementById("pw");
+const upmsg = document.getElementById("upmsg");
+const upfile = document.getElementById("upfile");
+const upgo = document.getElementById("upgo");
+let unlocked = sessionStorage.getItem("ahaboard-up") === "1";
+function showUnlocked() {
+  pw.hidden = unlocked; pw.required = !unlocked;
+  upform.querySelector("label").hidden = unlocked;
+  upgo.hidden = unlocked; upfile.hidden = !unlocked;
+  upmsg.textContent = unlocked ? "選擇截圖。" : "";
+}
+document.getElementById("upbtn").addEventListener("click", function () { showUnlocked(); up.showModal(); if (!unlocked) pw.focus(); });
+document.getElementById("upclose").addEventListener("click", function () { up.close(); });
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+upform.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  if ((await sha256(pw.value)) !== PASS) { upmsg.textContent = "密碼不對。"; return; }
+  unlocked = true; sessionStorage.setItem("ahaboard-up", "1"); pw.value = ""; showUnlocked();
+});
+function tokensOf(name) {
+  const t = name.normalize("NFKC");
+  return { latin: (t.match(/[A-Za-z0-9]{3,}/g) || []).map(function (w) { return w.toLowerCase(); }), cjk: t.match(/[\u3400-\u9fff]{2,}/g) || [] };
+}
+function hasWord(text, word) {
+  return new RegExp("(^|[^a-z0-9])" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)").test(text);
+}
+function matchMembers(text) {
+  const t = text.normalize("NFKC").toLowerCase();
+  const hits = [];
+  D.forEach(function (r, i) {
+    const tk = tokensOf(r[0]);
+    if (tk.latin.some(function (w) { return hasWord(t, w); }) || tk.cjk.some(function (w) { return t.indexOf(w) !== -1; })) hits.push(i);
+  });
+  return hits;
+}
+function cardTail(text) {
+  const t = text.replace(/\s+/g, " ");
+  const pats = [/visa[^\d]{0,16}(\d{4})/i, /mastercard[^\d]{0,16}(\d{4})/i, /[•·*]{2,}[^\d]{0,8}(\d{4})/, /(?:\.{3}|…)[^\d]{0,8}(\d{4})/, /後四碼[^\d]{0,10}(\d{4})/];
+  for (let i = 0; i < pats.length; i++) {
+    const m = t.match(pats[i]);
+    if (!m || /^(19|20)\d{2}$/.test(m[1]) || m[1] === "1240" || m[1] === "2090" || m[1] === "0850") continue;
+    return m[1];
+  }
+  return "";
+}
+function stampNow() {
+  const d = new Date();
+  const z = function (n) { return String(n).padStart(2, "0"); };
+  return (d.getMonth() + 1) + "/" + d.getDate() + " " + z(d.getHours()) + ":" + z(d.getMinutes());
+}
+function paintStats() {
+  cnt.p = cnt.m = cnt.u = 0;
+  D.forEach(function (r) { cnt[r[1]] += 1; });
+  const a = cnt.p / (D.length || 1) * 100, b = a + cnt.m / (D.length || 1) * 100;
+  document.getElementById("pp").textContent = String(Math.round(a));
+  document.getElementById("c-all").textContent = String(D.length);
+  document.getElementById("c-p").textContent = String(cnt.p);
+  document.getElementById("c-m").textContent = String(cnt.m);
+  document.getElementById("c-u").textContent = String(cnt.u);
+  const ring = document.getElementById("ring");
+  ring.style.background = "conic-gradient(from -90deg, #3ddc97 0% " + a + "%, #ffc14d " + a + "% " + b + "%, rgba(255,255,255,.22) " + b + "% 100%)";
+  ring.setAttribute("aria-label", "已繳費 " + Math.round(a) + "%，" + cnt.p + " / " + D.length + " 人");
+  const sub = document.querySelector(".sub");
+  if (sub) sub.textContent = sub.textContent.replace(/更新於\s+\S+\s+\S+/, "更新於 " + stampNow());
+}
+function exportHtml() {
+  const html = document.documentElement.cloneNode(true);
+  const list = html.querySelector("#list"); if (list) list.innerHTML = "";
+  const spot = html.querySelector("#spot"); if (spot) { spot.innerHTML = ""; spot.setAttribute("hidden", ""); }
+  const sheet = html.querySelector("#sheet"); if (sheet) sheet.setAttribute("hidden", "");
+  ["pp", "c-all", "c-p", "c-m", "c-u", "showing"].forEach(function (id) { const el = html.querySelector("#" + id); if (el) el.textContent = ""; });
+  const ring = html.querySelector("#ring"); if (ring) ring.style.background = "";
+  const box = html.querySelector("#pw"); if (box) box.setAttribute("value", "");
+  const sc = Array.from(html.querySelectorAll("script")).find(function (n) { return n.textContent.indexOf("const D=[") !== -1; });
+  sc.textContent = sc.textContent.replace(/const D=\[[\s\S]*?\];/, "const D=" + JSON.stringify(D).replace(/</g, "\\u003c") + ";");
+  return "<!DOCTYPE html>\n" + html.outerHTML;
+}
+upfile.addEventListener("change", async function () {
+  const file = upfile.files && upfile.files[0];
+  upfile.value = "";
+  if (!file || !unlocked) return;
+  upmsg.textContent = "正在讀圖，第一次會稍等…";
+  try {
+    if (!window.Tesseract) {
+      await new Promise(function (resolve, reject) {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+        sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc);
+      });
+    }
+    const worker = await Tesseract.createWorker("eng+chi_tra");
+    const out = await worker.recognize(file);
+    await worker.terminate();
+    const text = out.data.text || "";
+    const hasProduct = /ahaboard/i.test(text), hasPrice = /1[,.]?\s?240/.test(text);
+    const tail = cardTail(text), hits = matchMembers(text);
+    if (!hasProduct || !hasPrice) { upmsg.textContent = "這張不像 Ahaboard 的 $1,240 訂閱截圖，狀態沒改。"; return; }
+    if (hits.length !== 1) { upmsg.textContent = hits.length ? "對到多個人，狀態沒改：" + hits.map(function (i) { return D[i][0]; }).join("、") : "讀不到名單上的名字，狀態沒改。"; return; }
+    const st = tail ? "p" : "m";
+    D[hits[0]] = [D[hits[0]][0], st, tail ? "" : "截圖沒有看清卡片後四碼"];
+    paintStats(); render();
+    upmsg.textContent = D[hits[0]][0] + " 已改成" + L[st] + "。正在下載新的 index.html，請用它蓋掉 GitHub 上的檔案。";
+    const blob = new Blob([exportHtml()], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "index.html"; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  } catch (err) { upmsg.textContent = "讀圖失敗，請改傳 jpg。"; }
+});
 }
 </script>
 </body>
